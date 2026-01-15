@@ -1,0 +1,26 @@
+[
+  {
+    "username": "gargi",
+    "password": "ginni",
+    "role": "Owner",
+    "business": "Retailer",
+    "businessName": "opticals",
+    "businessAddress": "delhi"
+  },
+  {
+    "username": "anshika",
+    "password": "anshi",
+    "role": "Accountant",
+    "business": "Retailer",
+    "businessName": "opticals",
+    "businessAddress": "delhi"
+  },
+  {
+    "username": "manya",
+    "password": "manu",
+    "role": "Staff",
+    "business": "Retailer",
+    "businessName": "opticals",
+    "businessAddress": "delhi"
+  }
+]

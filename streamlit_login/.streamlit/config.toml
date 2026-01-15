@@ -1,0 +1,6 @@
+[theme]
+primaryColor = "#456882"              # Button color
+backgroundColor = "#1B3C53"           # App background
+secondaryBackgroundColor = "#234C6A"  # Card-like sections
+textColor = "#F3F4F4"                 # Text color
+font = "sans serif"

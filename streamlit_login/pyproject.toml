@@ -1,0 +1,17 @@
+[project]
+name = "streamlit-login"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "jwt>=1.4.0",
+    "pyjwt>=2.10.1",
+    "requests>=2.32.5",
+    "streamlit>=1.52.2",
+]
+
+[tool.uv.workspace]
+members = [
+    "dashboard",
+]
