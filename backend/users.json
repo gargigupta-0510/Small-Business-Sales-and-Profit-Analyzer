@@ -22,5 +22,29 @@
     "business": "Retailer",
     "businessName": "opticals",
     "businessAddress": "delhi"
+  },
+  {
+    "username": "owner1",
+    "password": "ginni",
+    "role": "Owner",
+    "business": "Retailer",
+    "businessName": "Grocery Store",
+    "businessAddress": "Delhi"
+  },
+  {
+    "username": "accountant1",
+    "password": "anshi",
+    "role": "Accountant",
+    "business": "Retailer",
+    "businessName": "Grocery Store",
+    "businessAddress": "Delhi"
+  },
+  {
+    "username": "staff1",
+    "password": "manya",
+    "role": "Staff",
+    "business": "Retailer",
+    "businessName": "Grocery Store",
+    "businessAddress": "Delhi"
   }
 ]

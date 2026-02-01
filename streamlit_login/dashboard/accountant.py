@@ -1,94 +1,252 @@
 import streamlit as st
 import sqlite3
 import pandas as pd
+from datetime import datetime
+import os
 
-conn = sqlite3.connect("sales.db", check_same_thread=False)
+
+
+#-------------------------------------------------------------------------------------------------
+# ---------------- DATABASE CONNECTION ----------------
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "..", "sales.db")
+
+conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+
 
 def show_accountant(business_name, business_type):
 
 
-    month = st.selectbox("Select Month", ["2026-01", "2026-02", "2026-03"])
-
-    # ---------------- VIEW RECORDS ----------------
-    df = pd.read_sql(
-        """
-        SELECT id, product, cost, sale
-        FROM sales_records
-        WHERE business_name = ? AND month = ?
-        """,
-        conn,
-        params=(business_name, month)
+    menu = st.sidebar.radio(
+        "Navigation",
+        ["Dashboard", "Inventory", "Expenses"]
     )
 
-    st.subheader("📋 Sales Records")
-    df.insert(0, "S.No", range(1, len(df) + 1))
-    st.dataframe(df)
+    st.sidebar.divider()
 
-    # ---------------- ADD RECORD ----------------
-    st.subheader("➕ Add New Record")
+    if st.sidebar.button("🚪 Logout"):
+            st.session_state.page = "login"
+            st.session_state.jwt = None
+            st.session_state.user = None
+            st.rerun()
+    
+    #----DASHBOARD----
+    if menu == "Dashboard":
+        month = st.selectbox("Select Month", ["2026-01", "2026-02", "2026-03"])
 
-    with st.form("add_record"):
-        product = st.text_input("Product")
-        cost = st.number_input("Cost", min_value=0.0)
-        sale = st.number_input("Sale", min_value=0.0)
-        submit = st.form_submit_button("Add Record")
+        df = pd.read_sql(
+            """
+            SELECT id, product, quantity, cost, sale
+            FROM sales_records
+            WHERE business_name = ? AND month = ?
+            """,
+            conn,
+            params=(business_name, month)
+        )
 
-        if submit:
-            conn.execute(
-                """
-                INSERT INTO sales_records
-                (business_name, business_type, month, product, cost, sale)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                (business_name, business_type, month, product, cost, sale)
+        expense_df = pd.read_sql(
+            """
+            SELECT id, category, amount, created_at
+            FROM expenses_records
+            WHERE business_name = ? AND month = ?
+            """,
+            conn,
+            params=(business_name, month)
+        )
+
+        if not df.empty and not expense_df.empty:
+            df["gross_profit"] = df["sale"]*df["quantity"] - df["cost"]*df["quantity"]
+
+            st.subheader("Summary")
+            st.metric("Total Sales", (df["sale"]*df["quantity"]).sum().round(2))
+            st.metric("Total Cost", (df["cost"]*df["quantity"]).sum().round(2))
+            st.metric("Gross Profit", df["gross_profit"].sum().round(2))
+            st.metric("Net Profit", (df["gross_profit"].sum() - expense_df["amount"].sum()).round(2))
+
+            st.subheader("📈 Graphs")
+            st.title("Sales vs Profit chart")
+            st.bar_chart(df.set_index("product")[["sale", "cost"]])
+            st.title("Gross Profit Trend")
+            st.line_chart(df.set_index("product")["gross_profit"])
+            st.title("Expense Distribution")
+            expense_summary = (expense_df.groupby("category")["amount"].sum().reset_index())
+            st.plotly_chart(
+                {
+                    "data": [{
+                        "labels": expense_summary["category"],
+                        "values": expense_summary["amount"],
+                        "type": "pie",
+                        "hole": 0.3,
+                        "marker": {"colors": ["#ff9999","#66b3ff","#99ff99","#ffcc99","#c2c2f0"]}
+                    }],
+                    "layout": {"height": 500}
+                }
             )
 
-            conn.execute(
+
+
+    #----INVENTORY----
+    elif menu == "Inventory":
+        st.subheader("📋 Sales Records")
+        month = st.selectbox("Select Month", ["2026-01", "2026-02", "2026-03"])
+
+        df = pd.read_sql(
+            """
+            SELECT id, product, quantity, cost, sale
+            FROM sales_records
+            WHERE business_name = ? AND month = ?
+            """,
+            conn,
+            params=(business_name, month)
+        )
+
+        st.subheader("Add Record")
+        with st.form("add_record"):
+            product = st.selectbox("Product", ["Apple", "Bacon", "Banana", "Bread", "Butter", "Carrot", "Cheese", "Cucumber", "Egg", "Flour", "Hazelnut", "Heavycream", "Honey", "Meat", "Milk", "Olive", "Onion", "Salt", "Shampoo", "Shavingfoam", "Sugar", "Toothpaste"])
+            cost = st.number_input("Cost", min_value=0.0)
+            sale = st.number_input("Sale", min_value=0.0)
+            qty = st.number_input("Quantity", min_value=0.0)
+            uploaded_file = st.file_uploader("Upload receipt/invoice (optional)", type=["png", "jpg", "jpeg", "pdf"])
+            submit = st.form_submit_button("Add Record")
+    
+            if submit:
+                df = pd.read_sql(
+                    """
+                    SELECT *
+                    FROM sales_records
+                    WHERE business_name = ? AND month = ?
+                    """,
+                    conn,
+                    params=(business_name, month)
+                )
+                if product in df['product'].values:
+                    conn.execute(
+                        """
+                        UPDATE sales_records
+                        SET quantity = quantity + ?, cost = ?, sale = ?
+                        WHERE business_name = ? AND month = ? AND product = ?
+                        """,
+                        (qty, cost, sale, business_name, month, product)
+                    )
+                else:                
+                    conn.execute(
+                        """
+                        INSERT INTO sales_records (business_name, month, product, cost, sale, quantity)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                        """,
+                        (business_name, month, product, cost, sale, qty)
+                    )
+
+                conn.execute(
                 """
                 INSERT INTO transactions_log
                 (business_name, action, product, month, performed_by)
                 VALUES (?, 'ADD', ?, ?, ?)
                 """,
                 (business_name, product, month, st.session_state.user["username"])
-            )
+                )
 
-            conn.commit()
-            st.success("Record added successfully")
-            st.rerun()
+                conn.commit()
+                st.success("Record added successfully")
+                st.rerun()
 
-    # ---------------- DELETE RECORD ----------------
-    st.subheader("❌ Delete Record")
 
-    if not df.empty:
-        record_id = st.selectbox("Select Record ID", df["id"])
-        if st.button("Delete"):
-            conn.execute(
-                "DELETE FROM sales_records WHERE id = ?",
-                (record_id,)
-            )
-
+        st.subheader("Delete Record")
+        with st.form("delete_record"):
+            record_id = st.selectbox("Select Record ID", df["id"])
+            quantity = st.number_input("Quantity to delete", min_value=0.0)
+            submit = st.form_submit_button("Delete Record")
+    
+        if submit:
             conn.execute(
                 """
-                INSERT INTO transactions_log
-                (business_name, action, product, month, performed_by)
-                VALUES (?, 'DELETE', 'Record ID ' || ?, ?, ?)
+                UPDATE sales_records
+                SET quantity = quantity - ?
+                WHERE id = ?
                 """,
-                (business_name, record_id, month, st.session_state.user["username"])
+                (quantity, record_id)
             )
-
             conn.commit()
-            st.success("Record deleted")
+            st.success("Record deleted successfully")
             st.rerun()
 
-    # ---------------- SUMMARY ----------------
-    if not df.empty:
-        df["profit"] = df["sale"] - df["cost"]
+        
 
-        st.subheader("Summary")
-        st.metric("Total Sales", df["sale"].sum())
-        st.metric("Total Cost", df["cost"].sum())
-        st.metric("Total Profit", df["profit"].sum())
+        #df.insert(0, "S.No", range(1, len(df) + 1))
+        st.dataframe(df, width="stretch") 
 
-        st.subheader("📈 Graphs")
-        st.bar_chart(df.set_index("product")[["sale", "cost"]])
-        st.line_chart(df.set_index("product")["profit"])
+        for index, row in df.iterrows():
+            if row['quantity'] <= 5:
+                st.warning(f"Product '{row['product']}' is low in stock.")
+                #st.rerun()
+
+        '''
+        styled_df = df.style.set_table_styles([
+        {
+            "selector": "th",
+            "props": [("background-color", "#ffffff"),
+                    ("color", "white")]
+        }
+        ]).set_properties(**{
+            "background-color": "#ffc8ea",
+            "color": "black"
+        })
+
+        st.dataframe(styled_df, width="stretch")
+        '''
+
+    #----EXPENSES----
+    elif menu == "Expenses":
+        
+        month = st.selectbox("Select Month", ["2026-01", "2026-02", "2026-03"])
+
+        expense_df = pd.read_sql(
+        """
+        SELECT id, category, amount, created_at
+        FROM expenses_records
+        WHERE business_name = ? AND month = ?
+        """,
+        conn,
+        params=(business_name, month)
+        )
+
+        #Add expense record
+
+        st.subheader("📋 Expense Records")
+        st.subheader("Add Expense Record")
+        with st.form("add_expense_record"):
+            category = st.selectbox("Category", ["Rent", "Electricity", "Staff Salary", "Inventory Purchase", "Maintenance", "Marketing"])
+            amount = st.number_input("Amount", min_value=0.0)
+            submit = st.form_submit_button("Add Record")
+
+            if submit:
+                conn.execute(
+                    """
+                    INSERT INTO expenses_records
+                    (business_name, month, category, amount)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (business_name, month, category, amount)
+                )
+
+                conn.commit()
+                st.success("Expense record added successfully")
+                st.rerun()
+
+        #DELETE EXPENSE RECORD
+        st.subheader("Delete Expense Record")
+
+        if not expense_df.empty:
+            with st.form("delete_expense_record"):
+                expense_id = st.selectbox("Select Expense ID", expense_df["id"])
+                submit = st.form_submit_button("Delete Record")
+            if submit:
+                conn.execute(
+                    "DELETE FROM expenses_records WHERE id = ?",
+                    (expense_id,)
+                )
+                conn.commit()
+                st.success("Expense record deleted")
+                st.rerun()
+
+        st.dataframe(expense_df)

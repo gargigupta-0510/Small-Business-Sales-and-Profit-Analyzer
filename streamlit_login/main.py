@@ -4,12 +4,64 @@ import jwt
 from dashboard.accountant import show_accountant
 from dashboard.owner import show_owner
 from dashboard.staff import show_staff
+import base64
+
+
+
 
 #----------Tab name and icon----------
 st.set_page_config(
-    page_title="Small Business Sales & Profit Analyzer",
+    page_title="ProfitMart",
     layout="centered"
 )
+
+
+#----------Button Hover Effect----------
+st.markdown("""
+<style>
+div.stButton > button {
+    background-color: #5c6c85;
+    color: white;
+    border-radius: 8px;
+    height: 45px;
+    width: 100%;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+div.stButton > button:hover {
+    background-color: dark green;
+    color: white;
+    transform: scale(1.05);
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+
+st.markdown("""
+<style>
+
+/* Target dataframe container */
+div[data-testid="stDataFrame"] div[role="grid"] {
+    color: black;
+}
+
+/* Header cells */
+div[data-testid="stDataFrame"] div[role="columnheader"] {
+    background-color: #1f4e79 !important;
+    color: white !important;
+    font-weight: bold;
+}
+
+/* Row hover */
+div[data-testid="stDataFrame"] div[role="row"]:hover {
+    background-color: #d6eaff !important;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
 
 
 # ---------- Session State -----------
@@ -27,8 +79,9 @@ if "jwt" not in st.session_state:
 
 #-------Heading of login/register page---------
 if st.session_state.page in ["login", "register"]:
-    st.markdown("<h1 style='text-align:center;'>📊 Small Business Portal</h1>", unsafe_allow_html=True)
-    st.markdown("<h3 style='text-align:center;'>Login to access your dashboard</h3>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align:center;'>📊 ProfitMart</h1>", unsafe_allow_html=True)
+    st.markdown("<h2 style='text-align:center;'>Grocery Store Profit and Sales Analyzer</h2>", unsafe_allow_html=True)
+    #st.markdown("<h3 style='text-align:center;'>Login to access your dashboard</h3>", unsafe_allow_html=True)
     st.divider()
 
 #st.markdown("## Welcome Back!!")
@@ -39,6 +92,26 @@ if st.session_state.page in ["login", "register"]:
 # ---------- Login page ----------
 
 if st.session_state.page == "login" and not st.session_state.jwt:
+
+    def set_bg_local(image_file):
+        with open(image_file, "rb") as f:
+            data = base64.b64encode(f.read()).decode()
+
+        st.markdown(
+            f"""
+            <style>
+            .stApp {{
+                background-image: url("data:image/jpg;base64,{data}");
+                background-size: cover;
+            }}
+            </style>
+            """,
+            unsafe_allow_html=True
+        )
+
+    set_bg_local("assets/grocery1.jpg")
+
+
     st.markdown("## Welcome Back!!")
     st.markdown("### 🔐 Login to your account")
     username = st.text_input("Username", key="login_username")
@@ -79,7 +152,7 @@ if st.session_state.page == "login" and not st.session_state.jwt:
 
     st.divider()
     st.write("Don't have an account?")
-    if st.button("Register"):
+    if st.button("Create Account", type="primary"):
         st.session_state.page = "register"
         st.rerun()
                 
@@ -89,6 +162,26 @@ if st.session_state.page == "login" and not st.session_state.jwt:
 #---------register page----------
 
 elif st.session_state.page == "register":
+
+    def set_bg_local(image_file):
+        with open(image_file, "rb") as f:
+            data = base64.b64encode(f.read()).decode()
+
+        st.markdown(
+            f"""
+            <style>
+            .stApp {{
+                background-image: url("data:image/jpg;base64,{data}");
+                background-size: cover;
+            }}
+            </style>
+            """,
+            unsafe_allow_html=True
+        )
+
+    set_bg_local("assets/grocery1.jpg")
+
+
     st.subheader("Register new account")
     new_username=st.text_input("Username")
     new_password=st.text_input("Password", type="password")
@@ -186,11 +279,7 @@ elif st.session_state.page == "dashboard":
 
         st.divider()
 
-        if st.button("🚪 Logout"):
-            st.session_state.page = "login"
-            st.session_state.jwt = None
-            st.session_state.user = None
-            st.rerun()
+        
 
 
 

@@ -9,6 +9,12 @@ def show_staff(business_name, business_type):
 
     month = st.selectbox("Select Month",["2026-01", "2026-02", "2026-03"])
 
+    if st.sidebar.button("🚪 Logout"):
+            st.session_state.page = "login"
+            st.session_state.jwt = None
+            st.session_state.user = None
+            st.rerun()
+
     df = pd.read_sql(
         """
         SELECT product, sale
