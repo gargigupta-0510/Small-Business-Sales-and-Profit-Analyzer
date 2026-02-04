@@ -67,6 +67,25 @@ conn.commit()
 
 print(conn.execute("PRAGMA table_info(transactions_log)").fetchall())
 
+# ---------------- ADD SUBCATEGORY COLUMN SAFELY ----------------
+
+cursor = conn.cursor()
+
+# Get existing columns of expenses_records
+columns = cursor.execute(
+    "PRAGMA table_info(expenses_records)"
+).fetchall()
+
+column_names = [col[1] for col in columns]
+
+if "subcategory" not in column_names:
+    cursor.execute(
+        "ALTER TABLE expenses_records ADD COLUMN subcategory TEXT"
+    )
+    print("✅ 'subcategory' column added to expenses_records table")
+else:
+    print("ℹ️ 'subcategory' column already exists")
+
 
 conn.commit()
 conn.close()

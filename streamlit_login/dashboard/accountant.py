@@ -202,7 +202,7 @@ def show_accountant(business_name, business_type):
 
         expense_df = pd.read_sql(
         """
-        SELECT id, category, amount, created_at
+        SELECT id, category, subcategory, amount, created_at
         FROM expenses_records
         WHERE business_name = ? AND month = ?
         """,
@@ -214,8 +214,26 @@ def show_accountant(business_name, business_type):
 
         st.subheader("📋 Expense Records")
         st.subheader("Add Expense Record")
+
+        category = st.selectbox("Category", ["Rent", "Utilities","Supplies", "COGS", "Payroll", "Marketing", "Admin"])
+        subcategory_map = {
+            "Rent": ["Rent", "Lease"],
+            "Utilities": ["Electricity", "Water","Internet"],
+            "Supplies": ["Grocery Supplies", "Cleaning"],
+            "COGS": ["Inventory", "Raw Material", "Packaging", "Manufacturing"],
+            "Payroll": ["Salary", "Wages"],
+            "Marketing": ["Advertising", "Marketing", "Promotion"],
+            "Admin": ["Accounting", "Legal", "Consulting", "Bank fee"]
+        }
+
+        subcategory = st.selectbox(
+            "Subcategory",
+            subcategory_map.get(category, []),
+            key=f"subcategory_{category}"   # 🔥 THIS IS THE KEY FIX
+        )
         with st.form("add_expense_record"):
-            category = st.selectbox("Category", ["Rent", "Electricity", "Staff Salary", "Inventory Purchase", "Maintenance", "Marketing"])
+
+            
             amount = st.number_input("Amount", min_value=0.0)
             submit = st.form_submit_button("Add Record")
 
@@ -223,10 +241,10 @@ def show_accountant(business_name, business_type):
                 conn.execute(
                     """
                     INSERT INTO expenses_records
-                    (business_name, month, category, amount)
-                    VALUES (?, ?, ?, ?)
+                    (business_name, month, category, subcategory, amount)
+                    VALUES (?, ?, ?, ?, ?)
                     """,
-                    (business_name, month, category, amount)
+                    (business_name, month, category, subcategory, amount)
                 )
 
                 conn.commit()
