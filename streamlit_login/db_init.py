@@ -86,6 +86,17 @@ if "subcategory" not in column_names:
 else:
     print("ℹ️ 'subcategory' column already exists")
 
+    
+
+conn.execute("""
+CREATE TABLE IF NOT EXISTS owners (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    business_name TEXT UNIQUE,
+    owner_name TEXT,
+    email TEXT
+)
+""")
+
 
 conn.commit()
 conn.close()

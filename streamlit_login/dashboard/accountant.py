@@ -3,6 +3,9 @@ import sqlite3
 import pandas as pd
 from datetime import datetime
 import os
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
 
 
@@ -13,9 +16,46 @@ DB_PATH = os.path.join(BASE_DIR, "..", "sales.db")
 
 conn = sqlite3.connect(DB_PATH, check_same_thread=False)
 
+def send_low_stock_email(to_email, business_name, low_stock_items):
+
+    sender_email = "gupta.manya0607@gmail.com"
+    sender_password = "xsno iirm xstg qprd"   # 16-digit Google App password
+
+    subject = f"⚠ Low Stock Alert - {business_name}"
+
+    body = f"""
+    Dear Owner,
+
+    The following items are low in stock:
+
+    {low_stock_items}
+
+    Please restock them as soon as possible.
+
+    Regards,
+    Inventory System
+    """
+
+    msg = MIMEMultipart()
+    msg["From"] = sender_email
+    msg["To"] = to_email
+    msg["Subject"] = subject
+
+    msg.attach(MIMEText(body, "plain"))
+
+    try:
+        server = smtplib.SMTP("smtp.gmail.com", 587)
+        server.starttls()
+        server.login(sender_email, sender_password)
+        server.send_message(msg)
+        server.quit()
+        return True
+    except Exception as e:
+        print("Email Error:", e)
+        return False
+
 
 def show_accountant(business_name, business_type):
-
 
     menu = st.sidebar.radio(
         "Navigation",
@@ -175,10 +215,35 @@ def show_accountant(business_name, business_type):
         #df.insert(0, "S.No", range(1, len(df) + 1))
         st.dataframe(df, width="stretch") 
 
+        low_stock_products = []
+
         for index, row in df.iterrows():
             if row['quantity'] <= 5:
                 st.warning(f"Product '{row['product']}' is low in stock.")
-                #st.rerun()
+                low_stock_products.append(f"{row['product']} (Qty: {row['quantity']})")
+
+        if low_stock_products:
+            owner = conn.execute(
+                "SELECT email FROM owners WHERE business_name = ?",
+                (business_name,)
+            ).fetchone()
+
+            if owner and owner[0]:
+                if st.button("📧 Send Low Stock Alert to Owner"):
+                    success = send_low_stock_email(
+                        owner[0],
+                        business_name,
+                        "\n".join(low_stock_products)
+                    )
+
+                    if success:
+                        st.success("Low stock email sent successfully!")
+                    else:
+                        st.error("Failed to send email.")
+            else:
+                st.error("Owner email not configured.")
+
+
 
         '''
         styled_df = df.style.set_table_styles([
