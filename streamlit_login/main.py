@@ -11,7 +11,7 @@ import base64
 
 #----------Tab name and icon----------
 st.set_page_config(
-    page_title="ProfitMart",
+    page_title="RetailRadar",
     layout="centered"
 )
 
@@ -79,8 +79,8 @@ if "jwt" not in st.session_state:
 
 #-------Heading of login/register page---------
 if st.session_state.page in ["login", "register"]:
-    st.markdown("<h1 style='text-align:center;'>📊 ProfitMart</h1>", unsafe_allow_html=True)
-    st.markdown("<h2 style='text-align:center;'>Grocery Store Profit and Sales Analyzer</h2>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align:center;'>📊 RetailRadar</h1>", unsafe_allow_html=True)
+    st.markdown("<h4 style='text-align:center;'>An AI-Driven Sales, Inventory and Profit Intelligence Platform for Small Grocery Retailers</h4>", unsafe_allow_html=True)
     #st.markdown("<h3 style='text-align:center;'>Login to access your dashboard</h3>", unsafe_allow_html=True)
     st.divider()
 

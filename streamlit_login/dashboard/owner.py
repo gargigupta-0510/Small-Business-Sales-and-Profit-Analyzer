@@ -7,6 +7,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import pagesizes
+from dashboard.ml_insights import show_ml_insights
 from io import BytesIO
 
 
@@ -25,7 +26,7 @@ def show_owner(business_name, business_type):
 
     menu = st.sidebar.radio(
         "Navigation",
-        ["Dashboard", "Transaction History", "Expense History", "Sales Prediction", "Report"]
+        ["Dashboard", "Transaction History", "Expense History", "Sales Prediction", "ML Insights", "Report"]
     )
 
     st.sidebar.divider()
@@ -54,7 +55,7 @@ def show_owner(business_name, business_type):
             st.success("Owner email saved successfully!")
 
 
-        month = st.selectbox("Select Month", ["2026-01", "2026-02", "2026-03"])
+        month = st.selectbox("Select Month", ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"])
 
         df = pd.read_sql(
         """
@@ -109,7 +110,7 @@ def show_owner(business_name, business_type):
     # ---------------- TRANSACTION HISTORY ----------------
     elif menu == "Transaction History":
 
-        month = st.selectbox("Select Month", ["2026-01", "2026-02", "2026-03"])
+        month = st.selectbox("Select Month", ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"])
 
         logs = pd.read_sql(
              """
@@ -129,7 +130,7 @@ def show_owner(business_name, business_type):
 
     elif menu == "Expense History":
 
-        month = st.selectbox("Select Month", ["2026-01", "2026-02", "2026-03"])
+        month = st.selectbox("Select Month", ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"])
         
         expense_df = pd.read_sql(
             """
@@ -145,10 +146,10 @@ def show_owner(business_name, business_type):
 
 
     #  ---------------- PREDICTION ----------------
-    elif menu == "Prediction":
+    elif menu == "Sales Prediction":
         
-        MODEL_PATH = r"C:\Users\lenovo\OneDrive\Documents\Gargi\python\Small-business-sales-profit\ML\model.pkl"
-        DATA_PATH = r"C:\Users\lenovo\OneDrive\Documents\Gargi\python\Small-business-sales-profit\data\transactions.csv"
+        MODEL_PATH = r"C:/Users/Anshika Gupta/OneDrive\Documents/Gargi python/Small-Business-Sales-and-Profit-Analyzer/ML/model.pkl"
+        DATA_PATH = r"C:/Users/Anshika Gupta/OneDrive/Documents/Gargi python/Small-Business-Sales-and-Profit-Analyzer/data/transactions.csv"
         USD_TO_INR = 91.59
 
         # LOAD MODEL
@@ -274,6 +275,11 @@ def show_owner(business_name, business_type):
                     st.metric("📈 Predicted Profit (₹)", f"{predicted_profit:,.2f}")
 
                 st.success("Prediction completed successfully ✅")
+
+
+    #ML Insights
+    elif menu == "ML Insights":
+        show_ml_insights()
 
 
     #report generation

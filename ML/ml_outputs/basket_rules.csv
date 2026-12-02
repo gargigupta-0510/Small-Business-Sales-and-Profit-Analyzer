@@ -1,0 +1,17 @@
+If customer buys,They also buy,Support (%),Confidence (%),Lift
+Shampoo,Shavingfoam,2.13,33.14,4.06
+Shavingfoam,Shampoo,2.13,26.1,4.06
+Onion,Carrot,4.06,41.26,3.17
+Carrot,Onion,4.06,31.2,3.17
+Flour,Sugar,12.76,55.23,1.77
+Sugar,Flour,12.76,40.8,1.77
+Cheese,Bread,2.32,44.74,1.72
+Bread,Cheese,2.32,8.94,1.72
+Bread,Butter,14.37,55.37,1.65
+Butter,Bread,14.37,42.85,1.65
+Bacon,Egg,3.06,56.95,1.47
+Egg,Bacon,3.06,7.91,1.47
+Milk,Egg,13.84,56.29,1.46
+Egg,Milk,13.84,35.8,1.46
+Flour,Egg,11.56,50.03,1.29
+Egg,Flour,11.56,29.9,1.29

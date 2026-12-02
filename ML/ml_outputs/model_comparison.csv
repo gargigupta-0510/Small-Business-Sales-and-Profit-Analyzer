@@ -1,0 +1,5 @@
+Model,MAE (Rs),RMSE (Rs),R2 Score,CV R2 (3-fold),Train Time (s)
+Linear Regression (baseline),29.684,40.464,0.859,0.8596,0.36
+Linear Regression + Interaction Terms,0.0,0.0,1.0,1.0,0.38
+Random Forest,0.004,0.031,1.0,1.0,14.39
+Gradient Boosting,0.259,0.8,0.9999,0.9999,7.55

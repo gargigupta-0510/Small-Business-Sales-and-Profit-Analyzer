@@ -46,5 +46,29 @@
     "business": "Retailer",
     "businessName": "Grocery Store",
     "businessAddress": "Delhi"
+  },
+  {
+    "username": "admin",
+    "password": "admin123",
+    "role": "Owner",
+    "business": "Wholesaler",
+    "businessName": "Grocery",
+    "businessAddress": "Delhi"
+  },
+  {
+    "username": "accountant",
+    "password": "accountant123",
+    "role": "Accountant",
+    "business": "Wholesaler",
+    "businessName": "Grocery",
+    "businessAddress": "Delhi"
+  },
+  {
+    "username": "staff",
+    "password": "staff123",
+    "role": "Staff",
+    "business": "Wholesaler",
+    "businessName": "Grocery",
+    "businessAddress": "Delhi"
   }
 ]
